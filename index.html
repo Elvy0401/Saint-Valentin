@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Be My Valentine 💘</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Global Styles ---------- */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ffb6c1, #ffe4e1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Soft floating hearts background */
+    body::before {
+      content: "💗 💕 💖 💘 💓";
+      position: absolute;
+      font-size: 4rem;
+      opacity: 0.1;
+      animation: float 12s linear infinite;
+      white-space: nowrap;
+      top: 20%;
+      left: -100%;
+    }
+
+    @keyframes float {
+      from { left: -100%; }
+      to { left: 100%; }
+    }
+
+    /* ---------- Main Container ---------- */
+    .container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 3rem;
+      border-radius: 25px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      max-width: 420px;
+      width: 90%;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: 2.8rem;
+      color: #d6336c;
+      margin-bottom: 2rem;
+    }
+
+    /* ---------- Buttons ---------- */
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 2rem;
+      position: relative;
+    }
+
+    button {
+      border: none;
+      padding: 1rem 2.2rem;
+      font-size: 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      font-weight: 600;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    #yesBtn {
+      background: #ff4d6d;
+      color: white;
+    }
+
+    #noBtn {
+      background: #6c757d;
+      color: white;
+      position: absolute;
+    }
+
+    /* ---------- Popup Modal ---------- */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .modal {
+      background: white;
+      padding: 2rem;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 350px;
+      animation: popIn 0.4s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal img {
+      max-width: 100%;
+      border-radius: 15px;
+      margin-bottom: 1rem;
+    }
+
+    .modal button {
+      margin-top: 1rem;
+      background: #ff4d6d;
+      color: white;
+    }
+
+    /* ---------- Celebration State ---------- */
+    .celebration img {
+      max-width: 100%;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+    }
+
+    .celebration h2 {
+      color: #d6336c;
+      font-family: 'Pacifico', cursive;
+      font-size: 2.2rem;
+    }
+
+    /* ---------- Canvas ---------- */
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="celebrationCanvas"></canvas>
+
+  <div class="container" id="mainContent">
+    <h1>Would you be my Valentine? 💘</h1>
+
+    <div class="buttons">
+      <button id="yesBtn">YES ❤️</button>
+      <button id="noBtn">NO 😈</button>
+    </div>
+  </div>
+
+  <!-- Popup Overlay -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <img src="https://placekitten.com/300/200" alt="Angry Cat Meme">
+      <p>😼 You’re persistent… but destiny says <strong>YES</strong>.</p>
+      <button id="closeModal">Okay okay 😅</button>
+    </div>
+  </div>
+
+  <script>
+    /* --------------------------------------------------
+       NO BUTTON ESCAPE LOGIC
+       -------------------------------------------------- */
+
+    const noBtn = document.getElementById('noBtn');
+    const overlay = document.getElementById('overlay');
+    const closeModal = document.getElementById('closeModal');
+
+    let escapeCount = 0;
+
+    // Move the NO button to a random position inside viewport
+    function moveNoButton() {
+      const padding = 20;
+      const btnWidth = noBtn.offsetWidth;
+      const btnHeight = noBtn.offsetHeight;
+
+      const maxX = window.innerWidth - btnWidth - padding;
+      const maxY = window.innerHeight - btnHeight - padding;
+
+      const randomX = Math.random() * maxX;
+      const randomY = Math.random() * maxY;
+
+      noBtn.style.left = `${randomX}px`;
+      noBtn.style.top = `${randomY}px`;
+
+      escapeCount++;
+
+      // After 3 escapes → show popup
+      if (escapeCount >= 3) {
+        showPopup();
+      }
+    }
+
+    // Trigger on hover / mouse enter
+    noBtn.addEventListener('mouseenter', moveNoButton);
+
+    function showPopup() {
+      overlay.style.display = 'flex';
+    }
+
+    /* --------------------------------------------------
+       POPUP RESET LOGIC
+       -------------------------------------------------- */
+
+    function closePopup() {
+      overlay.style.display = 'none';
+      escapeCount = 0; // reset counter after popup
+    }
+
+    closeModal.addEventListener('click', closePopup);
+
+    // Auto close after 3 seconds
+    setInterval(() => {
+      if (overlay.style.display === 'flex') {
+        closePopup();
+      }
+    }, 3000);
+
+    /* --------------------------------------------------
+       YES BUTTON CELEBRATION
+       -------------------------------------------------- */
+
+    const yesBtn = document.getElementById('yesBtn');
+    const mainContent = document.getElementById('mainContent');
+    const canvas = document.getElementById('celebrationCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let particles = [];
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    yesBtn.addEventListener('click', () => {
+      // Replace content
+      mainContent.innerHTML = `
+        <div class="celebration">
+          <img src="https://placekitten.com/400/300" alt="Happy Cat">
+          <h2>YAY! 💖 You made my heart explode!</h2>
+          <p>Happy Valentine’s Day 🎁💘</p>
+        </div>
+      `;
+
+      // Disable NO button forever
+      noBtn.style.display = 'none';
+
+      // Start celebration animations
+      startConfetti();
+      startFireworks();
+    });
+
+    /* --------------------------------------------------
+       CONFETTI + FIREWORKS (Canvas)
+       -------------------------------------------------- */
+
+    function startConfetti() {
+      for (let i = 0; i < 150; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: Math.random() * 4 - 2,
+          vy: Math.random() * 4 + 2,
+          size: Math.random() * 6 + 4,
+          color: `hsl(${Math.random() * 360}, 100%, 70%)`
+        });
+      }
+
+      animateParticles();
+    }
+
+    function startFireworks() {
+      setInterval(() => {
+        for (let i = 0; i < 30; i++) {
+          particles.push({
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            vx: Math.random() * 8 - 4,
+            vy: Math.random() * 8 - 4,
+            size: Math.random() * 4 + 2,
+            color: `hsl(${Math.random() * 360}, 100%, 60%)`
+          });
+        }
+      }, 1200);
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p, index) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05; // gravity
+
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Remove offscreen particles
+        if (p.y > canvas.height) {
+          particles.splice(index, 1);
+        }
+      });
+
+      requestAnimationFrame(animateParticles);
+    }
+  </script>
+
+</body>
+</html>
